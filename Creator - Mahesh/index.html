@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Software</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .bill-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .bill-box {
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        html.dark header,
+        html.dark .bg-white {
+            background: #1e293b;
+        }
+
+        html.dark :is(.text-black, .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-950):not(.bill-box *) {
+            color: #e2e8f0;
+        }
+
+        html.dark :is(input, select, .bg-\[\#F0F3F9\], .bg-\[\#fafafa\], .bg-slate-200) {
+            background: #334155;
+            color: #f1f5f9;
+        }
+
+        html.dark :is(.border, .border-black, .border-slate-500) {
+            border-color: #475569;
+        }
+
+        html.dark :is(.data-card, #total-section):hover {
+            background: #273449;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <header
+        class="border w-full fixed border-slate-500 flex justify-between items-center px-5 py-6 md:px-20 md:py-2 bg-white  shadow-lg shadow-black/100">
+        <div class="md:flex gap-3 items-baseline">
+            <h1 class="text-black text-2xl font-bold">&#127852; ShopEasy</h1>
+            <p class="text-slate-700 hidden md:block ">Inventory and Billing</p>
+        </div>
+        <div
+            class="border-2 border-[#b88b5a] rounded-lg py-0.5 px-0.5 group hover:-translate-y-0.5 transition-all duration-300">
+            <button id="theme-btn" class="border-2 border-white p-2 rounded-lg bg-[#fafafa] group-hover:border-blue-700 ">&#127769;
+                Theme</button>
+        </div>
+    </header>
+
+    <main id="billing-software" class="pt-30 px-4 pb-4">
+        <article id="shop-data" class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-4 w-full">
+            <div
+                class="border flex-1 max-w-full border-slate-500 py-4 pl-4 pr-10 flex flex-col min-w-40 hover:-translate-y-1 transition-all duration-300 justify-between items-start rounded-2xl bg-white shadow-md shadow-black/40 ">
+                <p class="text-slate-600 font-bold">Total Revenue</p>
+                <p class="font-bold text-black text-2xl">&#8377;0.00</p>
+            </div>
+            <div
+                class="border flex-1 max-w-full border-slate-500 py-4 pl-4 pr-10 flex flex-col min-w-40 hover:-translate-y-1 transition-all duration-300 justify-between items-start rounded-2xl bg-white shadow-md shadow-black/40 ">
+                <p class="text-slate-600 font-bold">Bills</p>
+                <p class="font-bold text-black text-2xl">1</p>
+            </div>
+            <div
+                class="border flex-1 max-w-full border-slate-500 py-4 pl-4 pr-10 flex flex-col min-w-40 hover:-translate-y-1 transition-all duration-300 justify-between items-start rounded-2xl bg-white shadow-md shadow-black/40 ">
+                <p class="text-slate-600 font-bold">Best Seller</p>
+                <p id="best-seller" class="font-bold text-black text-xl">Kaju(1 sold)</p>
+            </div>
+            <div
+                class="border flex-1 max-w-full border-slate-500 py-4 pl-4 pr-10 flex flex-col min-w-40 hover:-translate-y-1 transition-all duration-300 justify-between items-start rounded-2xl bg-white shadow-md shadow-black/40 ">
+                <p class="text-slate-600 font-bold">Products</p>
+                <p class="font-bold text-black text-2xl">1</p>
+            </div>
+            <div
+                class="border flex-1 max-w-full border-slate-500 py-4 pl-4 pr-10 flex flex-col min-w-40 hover:-translate-y-1 transition-all duration-300 justify-between items-start rounded-2xl bg-white shadow-md shadow-black/40 ">
+                <p class="text-slate-600 font-bold">Low Stock</p>
+                <p class="font-bold text-black text-2xl">0</p>
+            </div>
+        </article>
+        <div class="flex gap-4 flex-col lg:flex-row">
+            <article
+                class="h-fit border border-black flex flex-col mt-4 rounded-lg p-4 lg:w-1/3 shadow-lg shadow-black/50">
+                <div>
+                    <h2 class="text-xl text-black font-bold tracking-wider">Add Product</h2>
+                </div>
+                <div>
+                    <form id="Add-product-form" action="" class="flex flex-col gap-8">
+                        <div class="flex flex-col gap-1">
+                            <label for="Product-name" class="text-md font-semibold text-black">Product name</label>
+                            <input id="Add-product-form-input"
+                                class="w-full py-2 px-3 bg-[#F0F3F9] border border-slate-500 text-slate-800 text-lg rounded-lg "
+                                id="product-name" type="text" placeholder="e.g. Kaju Katli" required>
+                            <p id="name-error" class="hidden text-sm font-semibold text-red-600">
+                                Ye product pehle se add hai
+                            </p>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="Add-product-form-category"
+                                class="text-md font-semibold text-black ">Category</label>
+                            <select id="Add-product-form-category" required
+                                class="w-full py-2 px-3 bg-[#F0F3F9] border font-semibold border-slate-500 text-black text-lg rounded-lg "
+                                name="">
+                                <option value="" disabled selected>Select a category</option>
+                                <option value="Sweets">Sweets</option>
+                                <option value="Snacks">Snacks</option>
+                                <option value="Drinks">Drinks</option>
+                                <option value="Grocery">Grocery</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-6">
+                            <div>
+                                <label class="text-md font-semibold text-black " for="Price">Price</label>
+                                <input id="Add-product-form-price"
+                                    class="w-full py-2 px-3 bg-[#F0F3F9] border border-slate-500 text-slate-800 text-lg rounded-lg "
+                                    placeholder="120.50" id="Price" type="number" min="0" step="0.01" required>
+                            </div>
+                            <div>
+                                <label class="text-md font-semibold text-black " for="Stock">Stock</label>
+                                <input id="Add-product-form-stock"
+                                    class="w-full py-2 px-3 bg-[#F0F3F9] border border-slate-500 text-slate-950 text-lg rounded-lg"
+                                    placeholder="25" id="Stock" type="number" min="1" required>
+                            </div>
+                        </div>
+                        <div id="btn-section-1">
+                            <button
+                                class="hover:bg-blue-900 w-full border border-black py-3 text-white font-bold text-xl shadow-md  shadow-black/50 bg-blue-800 rounded-lg">Add
+                                Product</button>
+                        </div>
+                    </form>
+                </div>
+            </article>
+            <article id="product-data-card"
+                class="flex-1 h-fit flex border border-black  flex-col gap-2 mt-4 rounded-lg p-4 shadow-lg shadow-black/50">
+                <div>
+                    <h2 class="text-xl text-black font-bold tracking-wider">Products</h2>
+                </div>
+                <div>
+                    <div class="flex gap-6">
+                        <input id="search-product_name"
+                            class="w-full py-2 px-3 bg-[#F0F3F9] border border-slate-500 text-slate-800  text-sm md:text-lg rounded-lg"
+                            type="text" placeholder="Search by name...">
+                        <select id="search-product_Category"
+                            class="w-full py-2 px-3 bg-[#F0F3F9] border font-semibold border-slate-500 text-black text-sm md:text-lg rounded-lg"
+                            name="" id="category">
+                            <option value="">All Categories</option>
+                            <option value="Sweets">Sweets</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Grocery">Grocery</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <article class="border border-black flex flex-col gap-2 mt-4 rounded-lg p-4 shadow-lg shadow-black/50">
+            <div class="flex justify-between">
+                <h2 class="text-xl text-black font-bold tracking-wider">Cart</h2>
+                <p id="cart-count" class="bg-slate-200 text-sm text-slate-600 border rounded-full px-2 py-1">0 items</p>
+            </div>
+            <div id="cart-area" class=" flex flex-col gap-2">
+            </div>
+            <div>
+                <form id="discount-form" action="" class="flex items-end justify-between">
+                    <div>
+                        <div>
+                            <label for="coupon">Coupon code</label>
+                        </div>
+                        <div class="flex justify-center items-center">
+                            <input class="border bg-[#F0F3F9] border-black p-2 rounded-lg font-semibold" id="coupon"
+                                type="text" placeholder="e.g. SAVE10">
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <button id="apply-discount-btn"
+                            class="border bg-[#F0F3F9] border-black text-black font-bold hover:border-blue-600 p-2 rounded-lg">Apply</button>
+                    </div>
+                </form>
+            </div>
+            <div id="total-section" class="flex rounded-lg justify-between p-3 hover:bg-[#F0F3F9]">
+                <div class="flex flex-col gap-2">
+                    <p class=" font-bold text-md">Subtotal</p>
+                    <p class=" font-bold text-md">Discount</p>
+                    <p class=" font-bold text-md">Amount after discount</p>
+                    <p class=" font-bold text-md">GST (18%)</p>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                    <p>₹0.00</p>
+                    <p id="discount-amount">₹0.00</p>
+                    <p>₹0.00</p>
+                    <p>₹0.00</p>
+                </div>
+            </div>
+            <div id="final-total" class="flex justify-between border-t-2 border-black">
+                <p class="text-2xl text-black font-bold">Final Total</p>
+                <p class="text-2xl text-black font-bold">₹0.00</p>
+            </div>
+            <div><button id="generate-bill-btn"
+                    class="hover:bg-blue-900 w-full border border-black py-3 text-white font-bold text-xl shadow-md  shadow-black/50 bg-blue-800 rounded-lg">Generate
+                    Bill</button></div>
+        </article>
+    </main>
+
+    <footer id="footer" class=" flex flex-wrap gap-3"></footer>
+
+
+
+
+    <script src="index.js"></script>
+</body>
+
+</html>

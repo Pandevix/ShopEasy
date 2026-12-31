@@ -1,0 +1,642 @@
+/* ========== 1. DESIGN TOKENS ========== */
+/* Variables live in one place, so a theme change is just new values. */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-alt: #f0f3f9;
+  --text: #1c2333;
+  --text-muted: #667085;
+  --border: #e3e8f0;
+  --primary: #5b4bdb;
+  --primary-hover: #4a3cc4;
+  --primary-text: #ffffff;
+
+  --success-bg: #e3f7ec;
+  --success-text: #167a43;
+  --warning-bg: #fff3d6;
+  --warning-text: #9a6700;
+  --danger-bg: #fde8e8;
+  --danger-text: #c0262d;
+  --danger: #d92d3a;
+  --danger-hover: #b8222e;
+  --overlay: rgba(15, 20, 32, 0.55);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --shadow: 0 2px 4px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --transition: 0.2s ease;
+}
+
+/* Dark theme only overrides colors; spacing and radius stay the same. */
+[data-theme="dark"] {
+  --bg: #0f1420;
+  --surface: #181f2f;
+  --surface-alt: #202940;
+  --text: #e8ecf5;
+  --text-muted: #9aa5bd;
+  --border: #2b3550;
+  --primary: #8b7dff;
+  --primary-hover: #a094ff;
+  --primary-text: #0f1420;
+
+  --success-bg: #12362a;
+  --success-text: #5fd69a;
+  --warning-bg: #3a2e10;
+  --warning-text: #f2c14e;
+  --danger-bg: #3d1a1d;
+  --danger-text: #ff8a8f;
+  --danger: #ef4b58;
+  --danger-hover: #ff6b76;
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ========== 2. BASE ========== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Why: classes like .modal set display, which would beat the hidden attribute.
+   This rule makes hidden always win. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  transition: background var(--transition), color var(--transition);
+}
+
+h1, h2, h3 { margin: 0; }
+
+/* Why: some labels are only for screen readers (the visible hint is the placeholder). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ========== 3. HEADER AND NOTICE ========== */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-header__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.brand { font-size: 1.15rem; font-weight: 700; }
+.brand__sub { display: none; font-weight: 400; color: var(--text-muted); font-size: 0.9rem; margin-left: var(--space-2); }
+
+/* Banner for "saved data was broken and was reset". */
+.notice {
+  max-width: 1168px;
+  margin: var(--space-4) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ========== 4. LAYOUT (mobile first: one column) ========== */
+/* Grid areas let us choose the order on each screen size without changing the HTML. */
+.layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "stats"
+    "form"
+    "products"
+    "cart"
+    "low"
+    "bills"
+    "tools";
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.area-stats { grid-area: stats; }
+.area-form { grid-area: form; }
+.area-products { grid-area: products; }
+.area-cart { grid-area: cart; }
+.area-low { grid-area: low; }
+.area-bills { grid-area: bills; }
+.area-tools { grid-area: tools; }
+
+/* ========== 5. CARD AND STAT CARDS ========== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-5);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.card__title { font-size: 1.1rem; margin-bottom: var(--space-4); }
+.card__head .card__title { margin-bottom: 0; }
+
+.pill {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+  transition: transform var(--transition), background var(--transition);
+}
+.stat:hover { transform: translateY(-2px); }
+
+.stat__label { margin: 0; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.stat__value { margin: var(--space-1) 0 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+/* The best seller is a name, so it gets a smaller font than the numbers. */
+.stat__value--text { font-size: 1.05rem; line-height: 1.3; }
+
+/* ========== 6. FORM ========== */
+.field { margin-bottom: var(--space-4); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* The .has-error class is added by JavaScript when validation fails. */
+.has-error { border-color: var(--danger-text); }
+
+.field__error {
+  margin: var(--space-1) 0 0;
+  min-height: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--danger-text);
+}
+
+.form-actions { display: flex; gap: var(--space-3); }
+.form-actions .btn--primary { flex: 1; }
+
+/* ========== 7. BUTTONS ========== */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 40%, transparent); outline-offset: 2px; }
+
+/* Disabled buttons (out-of-stock Add to Cart, Generate Bill on an empty cart). */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary { background: var(--primary); color: var(--primary-text); }
+.btn--primary:hover:not(:disabled) { background: var(--primary-hover); box-shadow: var(--shadow); }
+.btn--ghost { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+.btn--ghost:hover:not(:disabled) { border-color: var(--primary); }
+.btn--danger { background: var(--danger); color: #ffffff; }
+.btn--danger:hover:not(:disabled) { background: var(--danger-hover); box-shadow: var(--shadow); }
+.btn--small { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+.btn--block { width: 100%; }
+
+/* A button that looks like a small text link (used for "Remove coupon"). */
+.link-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: var(--space-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ========== 8. STATUS BADGES ========== */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge--in { background: var(--success-bg); color: var(--success-text); }
+.badge--low { background: var(--warning-bg); color: var(--warning-text); }
+.badge--out { background: var(--danger-bg); color: var(--danger-text); }
+
+/* ========== 9. SEARCH AND FILTER TOOLBAR ========== */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.toolbar__search { flex: 2 1 180px; }
+.toolbar__filter { flex: 1 1 140px; }
+
+/* ========== 10. PRODUCT TABLE (becomes cards on mobile) ========== */
+.table { width: 100%; border-collapse: collapse; }
+.table thead { display: none; } /* labels come from data-label on mobile */
+
+.table tr {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  transition: background var(--transition);
+}
+.table tr:hover { background: var(--surface-alt); }
+
+/* The row that is currently being edited gets a colored outline. */
+.table tr.is-editing {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.table td {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  /* Long names must wrap instead of breaking the layout. */
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.table td::before {
+  content: attr(data-label);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+
+/* ========== 11. CART, COUPON AND BILL SUMMARY ========== */
+.cart-item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-item:last-child { border-bottom: none; }
+
+.cart-item__name { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cart-item__price { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+.cart-item__note { margin: var(--space-1) 0 0; font-size: 0.78rem; color: var(--warning-text); }
+
+.cart-item__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.qty { display: flex; align-items: center; gap: var(--space-2); }
+.qty__value { min-width: 1.5rem; text-align: center; font-weight: 700; }
+.cart-item__total { margin-left: auto; }
+
+.coupon {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.coupon__row { display: flex; gap: var(--space-2); }
+.coupon__message { margin: var(--space-2) 0 0; min-height: 1.3rem; font-size: 0.85rem; font-weight: 600; }
+.coupon__message--success { color: var(--success-text); }
+.coupon__message--error { color: var(--danger-text); }
+
+.summary { margin: var(--space-3) 0 var(--space-4); }
+.summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: 0.92rem;
+}
+.summary__row--discount { color: var(--success-text); }
+.summary__row--total {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--border);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* ========== 12. LOW STOCK AND PAST BILLS ========== */
+.low-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.low-item--out { background: var(--danger-bg); color: var(--danger-text); }
+.low-item__name { overflow-wrap: anywhere; }
+
+.bill-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.bill-item:last-child { border-bottom: none; }
+.bill-item__no { margin: 0; font-weight: 700; }
+.bill-item__meta { margin: 0; font-size: 0.82rem; color: var(--text-muted); }
+.bill-item__right { display: flex; align-items: center; gap: var(--space-3); }
+
+/* ========== 13. DATA TOOLS ========== */
+.tools { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.tools__hint { margin: var(--space-3) 0 0; font-size: 0.82rem; color: var(--text-muted); }
+
+/* ========== 14. EMPTY STATE ========== */
+.empty {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+.empty__icon { font-size: 2rem; }
+.empty p { margin: var(--space-2) 0 0; }
+
+/* ========== 15. MODALS AND RECEIPT ========== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 40;
+}
+
+.modal__box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-5);
+  width: 100%;
+  max-width: 400px;
+  animation: modal-in 0.2s ease;
+}
+
+.modal__box--receipt { max-width: 440px; max-height: 92vh; overflow-y: auto; }
+
+.modal__title { font-size: 1.1rem; margin-bottom: var(--space-2); }
+.modal__text { margin: 0 0 var(--space-5); color: var(--text-muted); overflow-wrap: anywhere; }
+.modal__actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-4); }
+.modal__text + .modal__actions { margin-top: 0; }
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* The receipt looks like paper: monospace font and dashed separators. */
+.receipt { font-family: "Courier New", ui-monospace, monospace; font-size: 0.88rem; }
+.receipt__shop { margin: 0; text-align: center; font-size: 1.2rem; font-weight: 700; }
+.receipt__sub { margin: 0 0 var(--space-3); text-align: center; color: var(--text-muted); }
+.receipt__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+.receipt__table { width: 100%; border-collapse: collapse; margin: var(--space-3) 0; }
+.receipt__table th,
+.receipt__table td { padding: var(--space-1) 0; text-align: right; vertical-align: top; }
+.receipt__table th:first-child,
+.receipt__table td:first-child { text-align: left; overflow-wrap: anywhere; padding-right: var(--space-2); }
+.receipt__table thead th { border-bottom: 1px dashed var(--border); font-size: 0.8rem; }
+.receipt__totals { border-top: 1px dashed var(--border); padding-top: var(--space-2); }
+.receipt__row { display: flex; justify-content: space-between; gap: var(--space-3); padding: 2px 0; }
+.receipt__row--total { margin-top: var(--space-1); padding-top: var(--space-2); border-top: 1px dashed var(--border); font-size: 1.05rem; font-weight: 700; }
+.receipt__thanks { margin: var(--space-4) 0 0; text-align: center; font-weight: 700; }
+
+/* ========== 16. TOASTS ========== */
+.toast-container {
+  position: fixed;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.toast {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.25s ease;
+}
+.toast--success { background: var(--success-bg); color: var(--success-text); }
+.toast--error { background: var(--danger-bg); color: var(--danger-text); }
+.toast--warning { background: var(--warning-bg); color: var(--warning-text); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 17. TABLET (640px and up) ========== */
+@media (min-width: 640px) {
+  .brand__sub { display: inline; }
+
+  /* Form and cart sit side by side, the product list gets the full width below. */
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "stats stats"
+      "form cart"
+      "products products"
+      "low bills"
+      "tools tools";
+  }
+}
+
+/* ========== 18. DESKTOP (900px and up) ========== */
+@media (min-width: 900px) {
+  /* Left column: form, cart, low stock. Right column: products, bills. */
+  .layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-areas:
+      "stats stats"
+      "form products"
+      "cart products"
+      "low bills"
+      "tools tools";
+  }
+
+  /* Real table layout returns on wide screens. */
+  .table thead { display: table-header-group; }
+  .table tr { display: table-row; border: none; padding: 0; margin: 0; }
+  .table tr.is-editing { box-shadow: none; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+  .table th {
+    text-align: left;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .table td {
+    display: table-cell;
+    text-align: left;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .table td::before { content: none; }
+  .row-actions { justify-content: flex-start; }
+  .toast-container { left: auto; }
+}
+
+/* ========== 19. PRINT: only the receipt is printed ========== */
+@media print {
+  /* Hide everything that is not the receipt. */
+  .app-header,
+  .notice,
+  .layout,
+  .toast-container,
+  #confirm-modal,
+  .no-print {
+    display: none !important;
+  }
+
+  /* The receipt modal becomes a normal block, so it prints on the page itself. */
+  html,
+  body { background: #ffffff; }
+
+  .modal {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+  }
+
+  .modal__box,
+  .modal__box--receipt {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    animation: none;
+    background: #ffffff;
+  }
+
+  /* Paper friendly: black text on white, whatever the theme is. */
+  .receipt,
+  .receipt * {
+    color: #000000 !important;
+    background: transparent !important;
+    border-color: #000000 !important;
+  }
+}

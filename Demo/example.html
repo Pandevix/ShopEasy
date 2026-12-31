@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ShopEasy: a simple inventory and billing system for small shops." />
+  <title>ShopEasy | Inventory and Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="example.css" />
+</head>
+<body>
+  <!-- ========== HEADER ========== -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <h1 class="brand">🍬 ShopEasy <span class="brand__sub">Inventory and Billing</span></h1>
+      <button id="theme-toggle" class="btn btn--ghost" type="button" aria-label="Switch theme">🌙 Theme</button>
+    </div>
+  </header>
+
+  <!-- Shown only when saved data was broken and had to be reset -->
+  <div id="storage-notice" class="notice" role="status" hidden>
+    <span id="storage-notice-text"></span>
+    <button id="storage-notice-close" class="btn btn--small btn--ghost" type="button">Dismiss</button>
+  </div>
+
+  <main class="layout">
+    <!-- ========== DASHBOARD: summary cards ========== -->
+    <section class="area-stats" aria-label="Sales summary">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat__label">Total Revenue</p>
+          <p class="stat__value" id="stat-revenue">₹0.00</p>
+        </div>
+        <div class="stat">
+          <p class="stat__label">Bills</p>
+          <p class="stat__value" id="stat-bills">0</p>
+        </div>
+        <div class="stat">
+          <p class="stat__label">Best Seller</p>
+          <p class="stat__value stat__value--text" id="stat-best">No sales yet</p>
+        </div>
+        <div class="stat">
+          <p class="stat__label">Products</p>
+          <p class="stat__value" id="stat-products">0</p>
+        </div>
+        <div class="stat">
+          <p class="stat__label">Low Stock</p>
+          <p class="stat__value" id="stat-low">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ADD / EDIT PRODUCT FORM ========== -->
+    <section class="card area-form" id="form-card" aria-labelledby="form-title">
+      <h2 id="form-title" class="card__title">Add Product</h2>
+
+      <form id="product-form" novalidate>
+        <div class="field">
+          <label for="product-name">Product name</label>
+          <input id="product-name" type="text" placeholder="e.g. Kaju Katli" autocomplete="off" />
+          <p class="field__error" id="error-name"></p>
+        </div>
+
+        <div class="field">
+          <label for="product-category">Category</label>
+          <select id="product-category">
+            <option value="">Select a category</option>
+            <option value="Sweets">Sweets</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Other">Other</option>
+          </select>
+          <p class="field__error" id="error-category"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="product-price">Price (₹)</label>
+            <input id="product-price" type="number" step="0.01" min="0" placeholder="120.50" inputmode="decimal" />
+            <p class="field__error" id="error-price"></p>
+          </div>
+
+          <div class="field">
+            <label for="product-stock">Stock</label>
+            <input id="product-stock" type="number" step="1" min="0" placeholder="25" inputmode="numeric" />
+            <p class="field__error" id="error-stock"></p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="submit-btn" class="btn btn--primary" type="submit">Add Product</button>
+          <button id="cancel-edit-btn" class="btn btn--ghost" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== PRODUCT LIST (search + filter) ========== -->
+    <section class="card area-products" aria-labelledby="list-title">
+      <div class="card__head">
+        <h2 id="list-title" class="card__title">Products</h2>
+        <span id="product-count" class="pill">0 items</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar__search">
+          <label for="search-input" class="visually-hidden">Search products by name</label>
+          <input id="search-input" type="search" placeholder="Search by name..." autocomplete="off" />
+        </div>
+        <div class="toolbar__filter">
+          <label for="category-filter" class="visually-hidden">Filter by category</label>
+          <select id="category-filter">
+            <option value="">All categories</option>
+            <option value="Sweets">Sweets</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="product-list"></div>
+    </section>
+
+    <!-- ========== CART + BILLING ========== -->
+    <section class="card area-cart" aria-labelledby="cart-title">
+      <div class="card__head">
+        <h2 id="cart-title" class="card__title">Cart</h2>
+        <span id="cart-count" class="pill">0 items</span>
+      </div>
+
+      <div id="cart-list"></div>
+
+      <!-- Coupon: one listener on this box handles the Remove coupon button too -->
+      <div class="coupon" id="coupon-box">
+        <label for="coupon-input">Coupon code</label>
+        <div class="coupon__row">
+          <input id="coupon-input" type="text" placeholder="e.g. SAVE10" autocomplete="off" />
+          <button id="apply-coupon-btn" class="btn btn--ghost" type="button">Apply</button>
+        </div>
+        <p id="coupon-message" class="coupon__message" aria-live="polite"></p>
+      </div>
+
+      <div id="bill-summary" class="summary"></div>
+
+      <button id="generate-bill-btn" class="btn btn--primary btn--block" type="button">Generate Bill</button>
+      <p id="bill-message" class="field__error" aria-live="polite"></p>
+    </section>
+
+    <!-- ========== DASHBOARD: low stock ========== -->
+    <section class="card area-low" aria-labelledby="low-title">
+      <div class="card__head">
+        <h2 id="low-title" class="card__title">Low Stock Warning</h2>
+        <span id="low-count" class="pill">0</span>
+      </div>
+      <div id="low-stock-list"></div>
+    </section>
+
+    <!-- ========== DASHBOARD: past bills ========== -->
+    <section class="card area-bills" aria-labelledby="bills-title">
+      <div class="card__head">
+        <h2 id="bills-title" class="card__title">Past Bills</h2>
+        <span id="bills-count" class="pill">0 bills</span>
+      </div>
+      <div id="bills-list"></div>
+    </section>
+
+    <!-- ========== DATA TOOLS ========== -->
+    <section class="card area-tools" aria-labelledby="tools-title">
+      <h2 id="tools-title" class="card__title">Data Tools</h2>
+      <div class="tools">
+        <button id="sample-data-btn" class="btn btn--ghost" type="button">Load sample data</button>
+        <button id="reset-data-btn" class="btn btn--danger" type="button">Reset all data</button>
+      </div>
+      <p class="tools__hint">Everything is saved in this browser only. Sample data is added only when your shop has no products.</p>
+    </section>
+  </main>
+
+  <!-- ========== CONFIRM MODAL (used for Delete and Reset; confirm() is not allowed) ========== -->
+  <div id="confirm-modal" class="modal" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title" class="modal__title">Are you sure?</h3>
+      <p id="confirm-text" class="modal__text"></p>
+      <div class="modal__actions">
+        <button id="confirm-cancel" class="btn btn--ghost" type="button">Cancel</button>
+        <button id="confirm-ok" class="btn btn--danger" type="button">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RECEIPT MODAL (only #receipt-content is printed) ========== -->
+  <div id="receipt-modal" class="modal" hidden>
+    <div class="modal__box modal__box--receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <h3 id="receipt-title" class="visually-hidden">Receipt</h3>
+      <div id="receipt-content" class="receipt"></div>
+      <div class="modal__actions no-print">
+        <button id="receipt-close" class="btn btn--ghost" type="button">Close</button>
+        <button id="receipt-print" class="btn btn--primary" type="button">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast messages appear here; aria-live lets screen readers announce them -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="example.js"></script>
+</body>
+</html>
